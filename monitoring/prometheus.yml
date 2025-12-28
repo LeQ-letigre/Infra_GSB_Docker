@@ -1,0 +1,34 @@
+# Configuration Prometheus
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'adminbox'
+
+# Targets à surveiller
+scrape_configs:
+  # Prometheus lui-même
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Node Exporter (métriques système)
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # cAdvisor (métriques Docker)
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  # MariaDB Exporter (optionnel - à ajouter)
+  # - job_name: 'mariadb'
+  #   static_configs:
+  #     - targets: ['mariadb-exporter:9104']
+
+  # AdGuard Home (optionnel - nécessite activation metrics)
+  # - job_name: 'adguard'
+  #   static_configs:
+  #     - targets: ['adguard:80']

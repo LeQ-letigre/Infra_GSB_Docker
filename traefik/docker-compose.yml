@@ -1,0 +1,52 @@
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      # HTTP
+      - "80:80"
+      # HTTPS
+      - "443:443"
+      # Dashboard Traefik
+      - "8081:8080"
+
+    volumes:
+      # Socket Docker pour auto-discovery
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+      # Configuration statique
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+
+      # Configuration dynamique
+      - ./dynamic:/etc/traefik/dynamic:ro
+
+      # Certificats SSL (Let's Encrypt)
+      - traefik-certs:/letsencrypt
+
+    environment:
+      - TZ=Europe/Paris
+
+    networks:
+      - traefik-network
+      - glpi-network      # Pour accéder à GLPI
+      - adguard-network   # Pour accéder à AdGuard
+
+    labels:
+      - "traefik.enable=true"
+
+      # Dashboard
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.localhost`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.entrypoints=web"
+
+volumes:
+  traefik-certs:
+
+networks:
+  traefik-network:
+    driver: bridge
+  glpi-network:
+    external: true
+  adguard-network:
+    external: true

@@ -1,0 +1,28 @@
+services:
+  adguard:
+    image: adguard/adguardhome:v0.107.71
+    container_name: adguard
+    restart: unless-stopped
+    volumes:
+      - adguard-work:/opt/adguardhome/work
+      - ./adguard-conf:/opt/adguardhome/conf
+    environment:
+      - TZ=Europe/Paris
+    networks:
+      adguard-ipvlan:
+        ipv4_address: 172.16.0.3
+
+volumes:
+  adguard-work:
+
+networks:
+  adguard-ipvlan:
+    driver: ipvlan
+    driver_opts:
+      parent: eth0
+      ipvlan_mode: l2
+    ipam:
+      config:
+        - subnet: 172.16.0.0/24
+          gateway: 172.16.0.254
+

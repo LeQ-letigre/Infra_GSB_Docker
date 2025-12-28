@@ -1,0 +1,41 @@
+# Configuration statique Traefik
+
+# API et Dashboard
+api:
+  dashboard: true
+  insecure: true  # Accès sans auth (à sécuriser en prod!)
+
+# Points d'entrée
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+
+# Providers
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false  # Seuls les conteneurs avec traefik.enable=true seront exposés
+    network: traefik-network
+
+  file:
+    directory: "/etc/traefik/dynamic"
+    watch: true
+
+# Logs
+log:
+  level: INFO
+
+# Access logs (optionnel)
+# accessLog: {}
+
+# Certificats SSL (Let's Encrypt)
+# Décommentez pour activer
+# certificatesResolvers:
+#   letsencrypt:
+#     acme:
+#       email: votre-email@example.com
+#       storage: /letsencrypt/acme.json
+#       httpChallenge:
+#         entryPoint: web
